@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padel Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090f;
+    --surface: #0e1118;
+    --surface2: #151822;
+    --border: rgba(255,255,255,0.06);
+    --accent: #00e5ff;
+    --accent2: #7b5cf0;
+    --accent3: #ff5e5b;
+    --gold: #f5c842;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --elite: #f5c842;
+    --mid: #00e5ff;
+    --young: #4ade80;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    padding: 40px 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .logo-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-icon {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 28px; height: 28px; fill: #fff; }
+
+  .logo-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-text p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 32px;
+  }
+
+  .hstat {
+    text-align: right;
+  }
+
+  .hstat-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .hstat-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ===== NAV TABS ===== */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+    width: fit-content;
+  }
+
+  .tab-btn {
+    padding: 10px 22px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+  }
+
+  /* ===== SECTIONS ===== */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ===== GRID LAYOUTS ===== */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(0,229,255,0.2); }
+
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    transform: translate(30%, -30%);
+    opacity: 0.15;
+  }
+
+  .kpi.cyan::after { background: var(--accent); }
+  .kpi.purple::after { background: var(--accent2); }
+  .kpi.gold::after { background: var(--gold); }
+  .kpi.green::after { background: var(--young); }
+
+  .kpi-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .kpi-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .kpi.cyan .kpi-val { color: var(--accent); }
+  .kpi.purple .kpi-val { color: var(--accent2); }
+  .kpi.gold .kpi-val { color: var(--gold); }
+  .kpi.green .kpi-val { color: var(--young); }
+
+  .kpi-sub { font-size: 0.75rem; color: var(--muted); }
+
+  /* ===== CLUSTER CARDS ===== */
+  .cluster-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cluster-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    border-radius: 18px;
+  }
+
+  .cluster-card.elite::before { background: var(--elite); }
+  .cluster-card.mid::before { background: var(--mid); }
+  .cluster-card.young::before { background: var(--young); }
+
+  .cluster-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  .cluster-badge.elite { background: rgba(245,200,66,0.15); color: var(--elite); border: 1px solid rgba(245,200,66,0.3); }
+  .cluster-badge.mid { background: rgba(0,229,255,0.1); color: var(--mid); border: 1px solid rgba(0,229,255,0.2); }
+  .cluster-badge.young { background: rgba(74,222,128,0.1); color: var(--young); border: 1px solid rgba(74,222,128,0.2); }
+
+  .cluster-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .cluster-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .cluster-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cstat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+
+  .cstat-label { color: var(--muted); }
+
+  .cstat-val {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .cstat-bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .cstat-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* ===== FORM ELEMENTS ===== */
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.75rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .form-input:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+  }
+
+  .form-range {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .range-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .range-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 24px rgba(0,229,255,0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(0,229,255,0.35);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ===== RESULT PANEL ===== */
+  .result-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 20px;
+    display: none;
+  }
+
+  .result-panel.visible { display: block; }
+
+  .result-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .result-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    letter-spacing: 1px;
+  }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-top: 12px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .result-badge.high { background: rgba(245,200,66,0.15); color: var(--gold); border: 1px solid rgba(245,200,66,0.3); }
+  .result-badge.mid { background: rgba(0,229,255,0.1); color: var(--mid); border: 1px solid rgba(0,229,255,0.2); }
+  .result-badge.low { background: rgba(74,222,128,0.1); color: var(--young); border: 1px solid rgba(74,222,128,0.2); }
+
+  .confidence-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+
+  .confidence-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ===== PLAYER CARDS ===== */
+  .player-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .player-card:hover {
+    border-color: rgba(0,229,255,0.3);
+    transform: translateY(-2px);
+    background: var(--surface);
+  }
+
+  .player-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .player-info { flex: 1; min-width: 0; }
+
+  .player-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+  }
+
+  .player-meta {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .player-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ===== SCORE BAR ===== */
+  .score-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.75rem;
+    margin-top: 6px;
+  }
+
+  .score-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.8s ease;
+  }
+
+  .score-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* ===== RECOMMENDATION SECTION ===== */
+  .rec-section h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  /* ===== METRICS TABLE ===== */
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .metrics-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metrics-table td {
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .metrics-table tr:last-child td { border-bottom: none; }
+
+  .metrics-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ===== PILL TAGS ===== */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .pill-cyan { background: rgba(0,229,255,0.1); color: var(--accent); }
+  .pill-purple { background: rgba(123,92,240,0.15); color: var(--accent2); }
+  .pill-gold { background: rgba(245,200,66,0.12); color: var(--gold); }
+  .pill-green { background: rgba(74,222,128,0.1); color: var(--young); }
+  .pill-red { background: rgba(255,94,91,0.1); color: var(--accent3); }
+
+  /* ===== CLUSTER RING CHART ===== */
+  .ring-chart-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    padding: 24px 0;
+  }
+
+  .ring-chart {
+    position: relative;
+    width: 160px;
+    height: 160px;
+  }
+
+  .ring-chart svg {
+    transform: rotate(-90deg);
+    width: 160px;
+    height: 160px;
+  }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-center-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  .ring-center-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .ring-legend { display: flex; flex-direction: column; gap: 12px; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* ===== DECISION TREE VISUAL ===== */
+  .decision-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  .decision-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .decision-node:hover { border-color: rgba(0,229,255,0.25); }
+
+  .node-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .node-content { flex: 1; }
+
+  .node-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+  }
+
+  .node-desc { font-size: 0.75rem; color: var(--muted); }
+
+  .node-arrow { color: var(--muted); font-size: 1.2rem; }
+
+  /* ===== ROC CHART SIMULATION ===== */
+  .chart-container {
+    position: relative;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .chart-container canvas {
+    width: 100%;
+    height: 200px;
+  }
+
+  /* ===== LOADING ===== */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .loading { animation: pulse 1.5s infinite; }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-header {
+    margin-bottom: 32px;
+  }
+
+  .section-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .section-header p {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .header-stats { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4, .kpi-grid { grid-template-columns: 1fr; }
+    .nav-tabs { flex-wrap: wrap; }
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section.active > * {
+    animation: fadeInUp 0.4s ease forwards;
+  }
+
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,229,255,0.15); }
+    50% { box-shadow: 0 0 40px rgba(0,229,255,0.35); }
+  }
+
+  .accent-glow { animation: glow 3s infinite; }
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-group">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      </div>
+      <div class="logo-text">
+        <h1>Padel Intelligence</h1>
+        <p>World Padel Tour Analytics Platform</p>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-val">100</div>
+        <div class="hstat-label">Players Analyzed</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">80%</div>
+        <div class="hstat-label">Model Accuracy</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-val">3</div>
+        <div class="hstat-label">Active Clusters</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('dashboard')">Dashboard</button>
+    <button class="tab-btn" onclick="showSection('segmentation')">Segmentation</button>
+    <button class="tab-btn" onclick="showSection('classifier')">Performance Classifier</button>
+    <button class="tab-btn" onclick="showSection('recommend')">Partner Finder</button>
+    <button class="tab-btn" onclick="showSection('metrics')">Model Metrics</button>
+  </div>
+
+  <!-- ===== SECTION 1: DASHBOARD ===== -->
+  <div class="section active" id="section-dashboard">
+
+    <div class="section-header">
+      <h2>Overview Dashboard</h2>
+      <p>Vue d'ensemble de la plateforme de segmentation et classification des joueurs de padel</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi cyan">
+        <div class="kpi-label">Players Analyzed</div>
+        <div class="kpi-val">100</div>
+        <div class="kpi-sub">Top WPT professionals</div>
+      </div>
+      <div class="kpi purple">
+        <div class="kpi-label">Silhouette Score</div>
+        <div class="kpi-val">0.386</div>
+        <div class="kpi-sub">Clustering quality</div>
+      </div>
+      <div class="kpi gold">
+        <div class="kpi-label">XGBoost Accuracy</div>
+        <div class="kpi-val">80%</div>
+        <div class="kpi-sub">Performance classifier</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">ROC AUC Score</div>
+        <div class="kpi-val">0.896</div>
+        <div class="kpi-sub">Weighted OvR average</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px">
+      <!-- Ring Chart -->
+      <div class="card">
+        <div class="card-title">Cluster Distribution</div>
+        <div class="ring-chart-wrap">
+          <div class="ring-chart accent-glow">
+            <svg viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="60" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="20"/>
+              <!-- Elite: 49 players -> 49% -->
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#f5c842" stroke-width="20"
+                stroke-dasharray="184.5 376.8" stroke-dashoffset="0"/>
+              <!-- Mid: 37 players -> 37% -->
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#00e5ff" stroke-width="20"
+                stroke-dasharray="139.6 376.8" stroke-dashoffset="-184.5"/>
+              <!-- Young: 14 players -> 14% -->
+              <circle cx="80" cy="80" r="60" fill="none" stroke="#4ade80" stroke-width="20"
+                stroke-dasharray="52.8 376.8" stroke-dashoffset="-324.1"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-center-val" style="color:var(--accent)">100</div>
+              <div class="ring-center-label">Players</div>
+            </div>
+          </div>
+          <div class="ring-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--elite)"></div>
+              <span>Elite Performers</span>
+              <span class="legend-pct">49%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--mid)"></div>
+              <span>Experienced</span>
+              <span class="legend-pct">37%</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--young)"></div>
+              <span>Young Talents</span>
+              <span class="legend-pct">14%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Decision Flow -->
+      <div class="card">
+        <div class="card-title">ML Pipeline Architecture</div>
+        <div class="decision-flow">
+          <div class="decision-node">
+            <div class="node-icon" style="background:rgba(0,229,255,0.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <div class="node-content">
+              <div class="node-title">Raw Player Data (100 records)</div>
+              <div class="node-desc">Height, Age, Experience, Stats, Court Position</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;color:var(--muted);font-size:0.9rem">|</div>
+
+          <div class="decision-node">
+            <div class="node-icon" style="background:rgba(123,92,240,0.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7b5cf0" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="node-content">
+              <div class="node-title">StandardScaler + OneHotEncoder</div>
+              <div class="node-desc">Normalisation des features continues + encodage categoriel</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;color:var(--muted);font-size:0.9rem">|</div>
+
+          <div class="decision-node">
+            <div class="node-icon" style="background:rgba(245,200,66,0.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f5c842" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="node-content">
+              <div class="node-title">KMeans (k=3) + XGBoost Classifier</div>
+              <div class="node-desc">Segmentation non-supervisee + classification de performance</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;color:var(--muted);font-size:0.9rem">|</div>
+
+          <div class="decision-node">
+            <div class="node-icon" style="background:rgba(74,222,128,0.1)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="node-content">
+              <div class="node-title">Partner Recommendation Engine</div>
+              <div class="node-desc">Scoring GMM + compatibility + pair strength</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Players Table -->
+    <div class="card">
+      <div class="card-title">Top 6 Players — All Clusters</div>
+      <table class="metrics-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Player</th>
+            <th>Circuit</th>
+            <th>Cluster</th>
+            <th>Performance</th>
+            <th>Win Rate</th>
+            <th>Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:'Space Mono',monospace;color:var(--gold)">#1</td>
+            <td><strong>Francisco Navarro Compan</strong></td>
+            <td><span class="pill pill-cyan">Men</span></td>
+            <td><span class="pill pill-gold">Elite</span></td>
+            <td><span class="pill pill-purple">Eleve</span></td>
+            <td>
+              <div class="score-wrap">
+                <div class="score-bar"><div class="score-fill" style="width:91%"></div></div>
+                <span class="score-num">91%</span>
+              </div>
+            </td>
+            <td style="font-family:'Space Mono',monospace">12,010</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Space Mono',monospace;color:var(--muted)">#2</td>
+            <td><strong>Juan Lebron Chincoa</strong></td>
+            <td><span class="pill pill-cyan">Men</span></td>
+            <td><span class="pill pill-gold">Elite</span></td>
+            <td><span class="pill pill-cyan">Eleve</span></td>
+            <td>
+              <div class="score-wrap">
+                <div class="score-bar"><div class="score-fill" style="width:88%"></div></div>
+                <span class="score-num">88%</span>
+              </div>
+            </td>
+            <td style="font-family:'Space Mono',monospace">11,330</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Space Mono',monospace;color:var(--muted)">#3</td>
+            <td><strong>Alejandro Galan Romo</strong></td>
+            <td><span class="pill pill-cyan">Men</span></td>
+            <td><span class="pill pill-gold">Elite</span></td>
+            <td><span class="pill pill-purple">Eleve</span></td>
+            <td>
+              <div class="score-wrap">
+                <div class="score-bar"><div class="score-fill" style="width:85%"></div></div>
+                <span class="score-num">85%</span>
+              </div>
+            </td>
+            <td style="font-family:'Space Mono',monospace">11,100</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Space Mono',monospace;color:var(--muted)">#51</td>
+            <td><strong>Marta Marrero Marrero</strong></td>
+            <td><span class="pill pill-purple">Women</span></td>
+            <td><span class="pill pill-gold">Elite</span></td>
+            <td><span class="pill pill-cyan">Eleve</span></td>
+            <td>
+              <div class="score-wrap">
+                <div class="score-bar"><div class="score-fill" style="width:92%"></div></div>
+                <span class="score-num">92%</span>
+              </div>
+            </td>
+            <td style="font-family:'Space Mono',monospace">8,620</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Space Mono',monospace;color:var(--muted)">#52</td>
+            <td><strong>Marta Ortega Gallego</strong></td>
+            <td><span class="pill pill-purple">Women</span></td>
+            <td><span class="pill pill-mid">Experienced</span></td>
+            <td><span class="pill pill-cyan">Moyenne</span></td>
+            <td>
+              <div class="score-wrap">
+                <div class="score-bar"><div class="score-fill" style="width:79%"></div></div>
+                <span class="score-num">79%</span>
+              </div>
+            </td>
+            <td style="font-family:'Space Mono',monospace">7,880</td>
+          </tr>
+          <tr>
+            <td style="font-family:'Space Mono',monospace;color:var(--muted)">#8</td>
+            <td><strong>Agustin Tapia</strong></td>
+            <td><span class="pill pill-cyan">Men</span></td>
+            <td><span class="pill pill-green">Young</span></td>
+            <td><span class="pill pill-green">Faible</span></td>
+            <td>
+              <div class="score-wrap">
+                <div class="score-bar"><div class="score-fill" style="width:64%"></div></div>
+                <span class="score-num">64%</span>
+              </div>
+            </td>
+            <td style="font-family:'Space Mono',monospace">5,040</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 2: SEGMENTATION ===== -->
+  <div class="section" id="section-segmentation">
+
+    <div class="section-header">
+      <h2>Player Segmentation</h2>
+      <p>KMeans clustering avec k=3 — identifier le profil d'un joueur</p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:32px">
+
+      <div class="cluster-card elite">
+        <div class="cluster-badge elite">Cluster 0 — Elite</div>
+        <div class="cluster-name">Elite Experienced Performers</div>
+        <div class="cluster-desc">Joueurs en haut du classement, tres experimentes avec un taux de victoire tres eleve.</div>
+        <div class="cluster-stats">
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Age moyen</span>
+              <span class="cstat-val" style="color:var(--elite)">36.2 ans</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:72%;background:var(--elite)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Experience</span>
+              <span class="cstat-val" style="color:var(--elite)">12.3 ans</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:95%;background:var(--elite)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Win Rate (mode)</span>
+              <span class="cstat-val" style="color:var(--elite)">85.6%</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:86%;background:var(--elite)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Players</span>
+              <span class="cstat-val" style="color:var(--elite)">49</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cluster-card mid">
+        <div class="cluster-badge mid">Cluster 1 — Experienced</div>
+        <div class="cluster-name">Left-Side Professionals</div>
+        <div class="cluster-desc">Joueurs experimentes en position gauche, fort taux de victoire mais classement inferieur au cluster elite.</div>
+        <div class="cluster-stats">
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Age moyen</span>
+              <span class="cstat-val" style="color:var(--mid)">38.6 ans</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:77%;background:var(--mid)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Experience</span>
+              <span class="cstat-val" style="color:var(--mid)">12.9 ans</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:99%;background:var(--mid)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Win Rate (mode)</span>
+              <span class="cstat-val" style="color:var(--mid)">75.4%</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:75%;background:var(--mid)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Players</span>
+              <span class="cstat-val" style="color:var(--mid)">37</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cluster-card young">
+        <div class="cluster-badge young">Cluster 2 — Young</div>
+        <div class="cluster-name">Young Developing Talents</div>
+        <div class="cluster-desc">Joueurs plus jeunes, moins experimentes avec un potentiel de progression important.</div>
+        <div class="cluster-stats">
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Age moyen</span>
+              <span class="cstat-val" style="color:var(--young)">27.6 ans</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:55%;background:var(--young)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Experience</span>
+              <span class="cstat-val" style="color:var(--young)">10.8 ans</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:83%;background:var(--young)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Win Rate (mode)</span>
+              <span class="cstat-val" style="color:var(--young)">64.5%</span>
+            </div>
+            <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:65%;background:var(--young)"></div></div>
+          </div>
+          <div>
+            <div class="cstat-row">
+              <span class="cstat-label">Players</span>
+              <span class="cstat-val" style="color:var(--young)">14</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Segmentation Predictor -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Predict Player Cluster</div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Height (m)</label>
+            <div class="range-display">
+              <input type="range" class="form-range" min="1.55" max="2.00" step="0.01" value="1.78"
+                oninput="document.getElementById('h-val').textContent=this.value;runSegPred()">
+              <span class="range-val" id="h-val">1.78</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age (years)</label>
+            <div class="range-display">
+              <input type="range" class="form-range" min="18" max="55" value="32"
+                oninput="document.getElementById('a-val').textContent=this.value;runSegPred()">
+              <span class="range-val" id="a-val">32</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience (years)</label>
+            <div class="range-display">
+              <input type="range" class="form-range" min="1" max="13" value="10"
+                oninput="document.getElementById('e-val').textContent=this.value;runSegPred()">
+              <span class="range-val" id="e-val">10</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ranking</label>
+            <div class="range-display">
+              <input type="range" class="form-range" min="1" max="50" value="20"
+                oninput="document.getElementById('r-val').textContent=this.value;runSegPred()">
+              <span class="range-val" id="r-val">20</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Win Rate (%)</label>
+            <div class="range-display">
+              <input type="range" class="form-range" min="0.3" max="1.0" step="0.01" value="0.72"
+                oninput="document.getElementById('wr-val').textContent=(this.value*100).toFixed(0)+'%';runSegPred()">
+              <span class="range-val" id="wr-val">72%</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Court Position</label>
+            <select class="form-select" onchange="runSegPred()">
+              <option value="right">Right</option>
+              <option value="left">Left</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="card-title">Cluster Prediction Result</div>
+        <div id="seg-result" style="text-align:center;padding:20px">
+          <div id="seg-badge" class="cluster-badge mid" style="margin:0 auto 16px;width:fit-content">
+            Cluster 1 — Experienced
+          </div>
+          <div class="result-label">Predicted Profile</div>
+          <div id="seg-name" style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:1px;margin:8px 0;color:var(--mid)">
+            Left-Side Professional
+          </div>
+          <div id="seg-desc" style="font-size:0.8rem;color:var(--muted);max-width:280px;margin:0 auto;line-height:1.6">
+            Joueur experimente en position gauche avec une bonne consistance de jeu.
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-around">
+            <div style="text-align:center">
+              <div id="seg-conf-1" style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--elite)">34%</div>
+              <div style="font-size:0.65rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase">Elite</div>
+            </div>
+            <div style="text-align:center">
+              <div id="seg-conf-2" style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--mid)">52%</div>
+              <div style="font-size:0.65rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase">Experienced</div>
+            </div>
+            <div style="text-align:center">
+              <div id="seg-conf-3" style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--young)">14%</div>
+              <div style="font-size:0.65rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase">Young</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 3: CLASSIFIER ===== -->
+  <div class="section" id="section-classifier">
+
+    <div class="section-header">
+      <h2>Performance Classifier</h2>
+      <p>XGBoost multiclass — Eleve / Moyenne / Faible</p>
+    </div>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-title">Input Player Features</div>
+
+        <div class="form-group">
+          <label class="form-label">Ranking</label>
+          <input type="number" class="form-input" id="clf-ranking" value="5" min="1" max="50"
+            oninput="runClassPred()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Points</label>
+          <input type="number" class="form-input" id="clf-points" value="8500" min="0"
+            oninput="runClassPred()">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" class="form-input" id="clf-age" value="32" min="18" max="55"
+              oninput="runClassPred()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience</label>
+            <input type="number" class="form-input" id="clf-exp" value="10" min="1" max="13"
+              oninput="runClassPred()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Win Rate</label>
+          <div class="range-display">
+            <input type="range" class="form-range" min="0.3" max="1.0" step="0.01" value="0.80"
+              id="clf-wr" oninput="document.getElementById('clf-wr-val').textContent=(this.value*100).toFixed(0)+'%';runClassPred()">
+            <span class="range-val" id="clf-wr-val">80%</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Matches Played</label>
+          <input type="number" class="form-input" id="clf-played" value="120" min="0"
+            oninput="runClassPred()">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Circuit</label>
+          <select class="form-select" id="clf-circuit" onchange="runClassPred()">
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Court Position</label>
+          <select class="form-select" id="clf-pos" onchange="runClassPred()">
+            <option value="right">Right</option>
+            <option value="left">Left</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+
+        <!-- Main Result -->
+        <div class="card" style="flex:1">
+          <div class="card-title">Classification Result</div>
+
+          <div id="clf-main-result" style="text-align:center;padding:16px 0">
+            <div id="clf-badge" class="result-badge high" style="margin:0 auto 16px;justify-content:center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              Performance Elevee
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:8px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px">
+              XGBoost Prediction
+            </div>
+            <div id="clf-title" style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:2px;color:var(--gold)">
+              ELEVE
+            </div>
+            <div id="clf-desc" style="font-size:0.8rem;color:var(--muted);margin-top:8px;line-height:1.6">
+              Ce joueur appartient au segment de haute performance. Taux de victoire et regularite exceptionnels.
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Probability bars -->
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.78rem">
+                <span style="color:var(--gold)">Eleve</span>
+                <span style="font-family:'Space Mono',monospace;color:var(--gold)" id="prob-high">78%</span>
+              </div>
+              <div class="cstat-bar-wrap" style="height:8px">
+                <div id="bar-high" class="cstat-bar" style="width:78%;background:var(--gold);height:8px;border-radius:4px"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.78rem">
+                <span style="color:var(--mid)">Moyenne</span>
+                <span style="font-family:'Space Mono',monospace;color:var(--mid)" id="prob-mid">16%</span>
+              </div>
+              <div class="cstat-bar-wrap" style="height:8px">
+                <div id="bar-mid" class="cstat-bar" style="width:16%;background:var(--mid);height:8px;border-radius:4px"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.78rem">
+                <span style="color:var(--young)">Faible</span>
+                <span style="font-family:'Space Mono',monospace;color:var(--young)" id="prob-low">6%</span>
+              </div>
+              <div class="cstat-bar-wrap" style="height:8px">
+                <div id="bar-low" class="cstat-bar" style="width:6%;background:var(--young);height:8px;border-radius:4px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision Factors -->
+        <div class="card">
+          <div class="card-title">Key Decision Factors</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
+              <span style="color:var(--muted)">Ranking</span>
+              <div class="score-wrap" style="width:60%">
+                <div class="score-bar"><div class="score-fill" id="factor-rank" style="width:90%"></div></div>
+                <span class="score-num">High</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
+              <span style="color:var(--muted)">Win Rate</span>
+              <div class="score-wrap" style="width:60%">
+                <div class="score-bar"><div class="score-fill" id="factor-wr" style="width:80%"></div></div>
+                <span class="score-num">Very High</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
+              <span style="color:var(--muted)">Experience</span>
+              <div class="score-wrap" style="width:60%">
+                <div class="score-bar"><div class="score-fill" id="factor-exp" style="width:77%"></div></div>
+                <span class="score-num">High</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
+              <span style="color:var(--muted)">Points Volume</span>
+              <div class="score-wrap" style="width:60%">
+                <div class="score-bar"><div class="score-fill" id="factor-pts" style="width:68%"></div></div>
+                <span class="score-num">Moderate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 4: PARTNER RECOMMENDER ===== -->
+  <div class="section" id="section-recommend">
+
+    <div class="section-header">
+      <h2>Partner Finder</h2>
+      <p>Recommendation de partenaire optimal basee sur le scoring GMM + compatibility + cluster bonus</p>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Left: Player Search -->
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="card-title">Select Player</div>
+          <div class="form-group">
+            <label class="form-label">Player Name</label>
+            <select class="form-select" id="player-select" onchange="findPartners()">
+              <option value="juan_lebron">Juan Lebron Chincoa</option>
+              <option value="alejandro_galan">Alejandro Galan Romo</option>
+              <option value="franco">Franco Stupaczuk</option>
+              <option value="tapia">Agustin Tapia</option>
+              <option value="marta_ortega">Marta Ortega Gallego</option>
+              <option value="marta_marrero">Marta Marrero Marrero</option>
+              <option value="lebron">Francisco Navarro Compan</option>
+              <option value="pablo">Pablo Lima</option>
+            </select>
+          </div>
+
+          <div id="player-profile-card" style="margin-top:12px">
+            <div class="player-card" style="cursor:default">
+              <div class="player-avatar" style="background:rgba(0,229,255,0.15);color:var(--accent)">JL</div>
+              <div class="player-info">
+                <div class="player-name" id="pp-name">Juan Lebron Chincoa</div>
+                <div class="player-meta">
+                  <span id="pp-pos">Left</span> |
+                  <span id="pp-circuit">Men</span> |
+                  Age <span id="pp-age">31</span>
+                </div>
+              </div>
+              <div id="pp-rank" class="player-rank">#2</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Player stats breakdown -->
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="cstat-row">
+              <span class="cstat-label">Cluster</span>
+              <span id="pp-cluster" class="pill pill-gold">Elite</span>
+            </div>
+            <div class="cstat-row">
+              <span class="cstat-label">Performance Level</span>
+              <span id="pp-perf" class="pill pill-purple">Eleve</span>
+            </div>
+            <div class="cstat-row">
+              <span class="cstat-label">Win Rate</span>
+              <span class="cstat-val" id="pp-wr" style="color:var(--accent);font-family:'Space Mono',monospace">88%</span>
+            </div>
+            <div class="cstat-row">
+              <span class="cstat-label">Points</span>
+              <span class="cstat-val" id="pp-pts" style="font-family:'Space Mono',monospace">11,330</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoring explanation -->
+        <div class="card">
+          <div class="card-title">Scoring Formula</div>
+          <div style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted);line-height:2;background:var(--surface2);padding:16px;border-radius:10px;border:1px solid var(--border)">
+            <span style="color:var(--accent)">score</span> =<br>
+            &nbsp;&nbsp;<span style="color:var(--gold)">0.4</span> * pair_strength +<br>
+            &nbsp;&nbsp;<span style="color:var(--gold)">0.3</span> * compatibility +<br>
+            &nbsp;&nbsp;<span style="color:var(--gold)">0.2</span> * win_rate +<br>
+            &nbsp;&nbsp;<span style="color:var(--gold)">0.1</span> * cluster_bonus
+          </div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:0.78rem;color:var(--muted)">
+              <span style="color:var(--text)">Pair Strength:</span> combined win rates + consecutive victories + ranking proximity
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted)">
+              <span style="color:var(--text)">Compatibility:</span> opposite court position + level similarity + experience balance
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted)">
+              <span style="color:var(--text)">Cluster Bonus:</span> Young+Experienced (+1.0), Experienced+Elite (+1.0), same (+0.6)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Recommendations -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card" style="padding-bottom:8px">
+          <div class="card-title">Top Partner Recommendations</div>
+          <div id="partners-list" style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+
+            <!-- Partner 1 -->
+            <div class="player-card">
+              <div class="player-avatar" style="background:rgba(245,200,66,0.15);color:var(--gold)">#1</div>
+              <div class="player-info">
+                <div class="player-name">Uri Botello Cohen</div>
+                <div class="player-meta">Right | Men | Age 38</div>
+                <div class="score-wrap">
+                  <div class="score-bar"><div class="score-fill" style="width:94%"></div></div>
+                  <span class="score-num">Score: 0.94</span>
+                </div>
+              </div>
+              <span class="pill pill-gold" style="flex-shrink:0">Elite</span>
+            </div>
+
+            <!-- Partner 2 -->
+            <div class="player-card">
+              <div class="player-avatar" style="background:rgba(0,229,255,0.1);color:var(--mid)">#2</div>
+              <div class="player-info">
+                <div class="player-name">Martin Sanchez Pineiro</div>
+                <div class="player-meta">Right | Men | Age 34</div>
+                <div class="score-wrap">
+                  <div class="score-bar"><div class="score-fill" style="width:89%"></div></div>
+                  <span class="score-num">Score: 0.89</span>
+                </div>
+              </div>
+              <span class="pill pill-cyan" style="flex-shrink:0">Mid-tier</span>
+            </div>
+
+            <!-- Partner 3 -->
+            <div class="player-card">
+              <div class="player-avatar" style="background:rgba(123,92,240,0.1);color:var(--accent2)">#3</div>
+              <div class="player-info">
+                <div class="player-name">Javier Ruiz Gonzalez</div>
+                <div class="player-meta">Right | Men | Age 39</div>
+                <div class="score-wrap">
+                  <div class="score-bar"><div class="score-fill" style="width:82%"></div></div>
+                  <span class="score-num">Score: 0.82</span>
+                </div>
+              </div>
+              <span class="pill pill-gold" style="flex-shrink:0">Elite</span>
+            </div>
+
+            <!-- Partner 4 -->
+            <div class="player-card">
+              <div class="player-avatar" style="background:rgba(74,222,128,0.08);color:var(--young)">#4</div>
+              <div class="player-info">
+                <div class="player-name">Luciano Capra</div>
+                <div class="player-meta">Right | Men | Age 33</div>
+                <div class="score-wrap">
+                  <div class="score-bar"><div class="score-fill" style="width:76%"></div></div>
+                  <span class="score-num">Score: 0.76</span>
+                </div>
+              </div>
+              <span class="pill pill-cyan" style="flex-shrink:0">Mid-tier</span>
+            </div>
+
+            <!-- Partner 5 -->
+            <div class="player-card">
+              <div class="player-avatar" style="background:rgba(255,94,91,0.08);color:var(--accent3)">#5</div>
+              <div class="player-info">
+                <div class="player-name">Adrian Blanco Antelo</div>
+                <div class="player-meta">Right | Men | Age 39</div>
+                <div class="score-wrap">
+                  <div class="score-bar"><div class="score-fill" style="width:71%"></div></div>
+                  <span class="score-num">Score: 0.71</span>
+                </div>
+              </div>
+              <span class="pill pill-gold" style="flex-shrink:0">Elite</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Compatibility Radar -->
+        <div class="card">
+          <div class="card-title">Best Match Compatibility</div>
+          <div id="compat-detail" style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-weight:600;font-size:0.9rem;margin-bottom:4px">
+              Juan Lebron + Uri Botello Cohen
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:5px">
+                <span style="color:var(--muted)">Opposite Position</span>
+                <span style="color:var(--young)">Yes - Left + Right</span>
+              </div>
+              <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:100%;background:var(--young)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:5px">
+                <span style="color:var(--muted)">Ranking Proximity</span>
+                <span style="color:var(--mid)">Good (&lt;10 diff)</span>
+              </div>
+              <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:75%;background:var(--mid)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:5px">
+                <span style="color:var(--muted)">Experience Balance</span>
+                <span style="color:var(--mid)">Good (&lt;5y diff)</span>
+              </div>
+              <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:80%;background:var(--mid)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:5px">
+                <span style="color:var(--muted)">Cluster Synergy</span>
+                <span style="color:var(--gold)">Same cluster (+0.6)</span>
+              </div>
+              <div class="cstat-bar-wrap"><div class="cstat-bar" style="width:60%;background:var(--gold)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 5: METRICS ===== -->
+  <div class="section" id="section-metrics">
+
+    <div class="section-header">
+      <h2>Model Performance Metrics</h2>
+      <p>Evaluation complete des modeles de clustering et classification</p>
+    </div>
+
+    <!-- Metric cards -->
+    <div class="kpi-grid" style="margin-bottom:32px">
+      <div class="kpi cyan">
+        <div class="kpi-label">KMeans Silhouette</div>
+        <div class="kpi-val">0.386</div>
+        <div class="kpi-sub">Moderate structure</div>
+      </div>
+      <div class="kpi purple">
+        <div class="kpi-label">Davies-Bouldin</div>
+        <div class="kpi-val">0.952</div>
+        <div class="kpi-sub">Lower is better</div>
+      </div>
+      <div class="kpi gold">
+        <div class="kpi-label">XGB Accuracy</div>
+        <div class="kpi-val">80%</div>
+        <div class="kpi-sub">Test set (20 samples)</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">ROC AUC (OvR)</div>
+        <div class="kpi-val">0.896</div>
+        <div class="kpi-sub">Weighted average</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:24px">
+
+      <!-- Clustering comparison -->
+      <div class="card">
+        <div class="card-title">Clustering Algorithm Comparison</div>
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Algorithm</th>
+              <th>Silhouette</th>
+              <th>DB Index</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-family:'Space Mono',monospace;color:var(--gold)">1</td>
+              <td><strong>KMeans</strong></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--young)">0.386</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--young)">0.952</td>
+              <td><span class="pill pill-gold">Best Overall</span></td>
+            </tr>
+            <tr>
+              <td style="font-family:'Space Mono',monospace;color:var(--muted)">2</td>
+              <td><strong>GMM</strong></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--mid)">0.356</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--mid)">1.054</td>
+              <td><span class="pill pill-cyan">Soft Clustering</span></td>
+            </tr>
+            <tr>
+              <td style="font-family:'Space Mono',monospace;color:var(--muted)">3</td>
+              <td><strong>DBSCAN</strong></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--accent3)">0.114</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--accent3)">1.429</td>
+              <td><span class="pill pill-red">Poor fit</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Classification report -->
+      <div class="card">
+        <div class="card-title">XGBoost Classification Report</div>
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>Support</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-green">Faible</span></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--young)">1.00</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--accent3)">0.50</td>
+              <td style="font-family:'Space Mono',monospace">0.67</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--muted)">4</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-cyan">Moyenne</span></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--young)">0.89</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--young)">0.80</td>
+              <td style="font-family:'Space Mono',monospace">0.84</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--muted)">10</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-gold">Eleve</span></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--mid)">0.67</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--young)">1.00</td>
+              <td style="font-family:'Space Mono',monospace">0.80</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--muted)">6</td>
+            </tr>
+            <tr style="border-top:1px solid var(--border)">
+              <td><strong>Weighted Avg</strong></td>
+              <td style="font-family:'Space Mono',monospace;color:var(--accent)">0.84</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--accent)">0.80</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--accent)">0.79</td>
+              <td style="font-family:'Space Mono',monospace;color:var(--muted)">20</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Confusion Matrix Visual + ROC -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Confusion Matrix (Test Set)</div>
+        <div style="display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px;margin-top:16px;font-family:'Space Mono',monospace;font-size:0.78rem;text-align:center">
+          <div></div>
+          <div style="color:var(--muted);padding:6px;font-size:0.65rem">Faible</div>
+          <div style="color:var(--muted);padding:6px;font-size:0.65rem">Moyenne</div>
+          <div style="color:var(--muted);padding:6px;font-size:0.65rem">Eleve</div>
+
+          <div style="color:var(--muted);font-size:0.65rem;writing-mode:vertical-lr;transform:rotate(180deg);padding:0 4px;display:flex;align-items:center;justify-content:center">Faible</div>
+          <div style="background:rgba(74,222,128,0.2);border:1px solid rgba(74,222,128,0.3);border-radius:8px;padding:14px;color:var(--young);font-weight:700;font-size:1.2rem">2</div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--muted)">1</div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--muted)">1</div>
+
+          <div style="color:var(--muted);font-size:0.65rem;writing-mode:vertical-lr;transform:rotate(180deg);padding:0 4px;display:flex;align-items:center;justify-content:center">Moyenne</div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--muted)">0</div>
+          <div style="background:rgba(0,229,255,0.15);border:1px solid rgba(0,229,255,0.2);border-radius:8px;padding:14px;color:var(--mid);font-weight:700;font-size:1.2rem">8</div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--muted)">2</div>
+
+          <div style="color:var(--muted);font-size:0.65rem;writing-mode:vertical-lr;transform:rotate(180deg);padding:0 4px;display:flex;align-items:center;justify-content:center">Eleve</div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--muted)">0</div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--muted)">0</div>
+          <div style="background:rgba(245,200,66,0.15);border:1px solid rgba(245,200,66,0.3);border-radius:8px;padding:14px;color:var(--gold);font-weight:700;font-size:1.2rem">6</div>
+        </div>
+      </div>
+
+      <!-- ROC Visual -->
+      <div class="card">
+        <div class="card-title">ROC AUC by Class</div>
+        <div style="display:flex;flex-direction:column;gap:16px;margin-top:8px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px">
+              <span>ROC Faible</span>
+              <span style="font-family:'Space Mono',monospace;color:var(--young)">AUC = 0.98</span>
+            </div>
+            <div class="cstat-bar-wrap" style="height:10px">
+              <div class="cstat-bar" style="width:98%;background:var(--young);height:10px;border-radius:5px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px">
+              <span>ROC Moyenne</span>
+              <span style="font-family:'Space Mono',monospace;color:var(--mid)">AUC = 0.87</span>
+            </div>
+            <div class="cstat-bar-wrap" style="height:10px">
+              <div class="cstat-bar" style="width:87%;background:var(--mid);height:10px;border-radius:5px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px">
+              <span>ROC Eleve</span>
+              <span style="font-family:'Space Mono',monospace;color:var(--gold)">AUC = 0.88</span>
+            </div>
+            <div class="cstat-bar-wrap" style="height:10px">
+              <div class="cstat-bar" style="width:88%;background:var(--gold);height:10px;border-radius:5px"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:6px">
+              <span>Micro-Average ROC</span>
+              <span style="font-family:'Space Mono',monospace;color:var(--accent2)">AUC = 0.90</span>
+            </div>
+            <div class="cstat-bar-wrap" style="height:10px">
+              <div class="cstat-bar" style="width:90%;background:var(--accent2);height:10px;border-radius:5px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Best K from Elbow -->
+        <div class="card-title">Optimal K — Elbow & Silhouette</div>
+        <div style="display:flex;gap:16px;margin-top:8px">
+          <div style="flex:1;background:var(--surface2);border-radius:10px;padding:16px;border:1px solid var(--border);text-align:center">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--accent)">K = 3</div>
+            <div style="font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px">Best Silhouette</div>
+          </div>
+          <div style="flex:1;background:var(--surface2);border-radius:10px;padding:16px;border:1px solid var(--border);text-align:center">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--accent2)">300</div>
+            <div style="font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px">XGB Estimators</div>
+          </div>
+          <div style="flex:1;background:var(--surface2);border-radius:10px;padding:16px;border:1px solid var(--border);text-align:center">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--gold)">3.36</div>
+            <div style="font-size:0.72rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px">Rec. System Gain</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end .app -->
+
+<script>
+  // ===== TAB NAVIGATION =====
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  // ===== SEGMENTATION PREDICTOR =====
+  function runSegPred() {
+    const age = parseFloat(document.querySelector('#section-segmentation input[type=range]:nth-of-type(2)') ?
+      document.querySelectorAll('#section-segmentation input[type=range]')[1].value : 32);
+    const exp = parseFloat(document.querySelectorAll('#section-segmentation input[type=range]')[2]?.value || 10);
+    const ranking = parseFloat(document.querySelectorAll('#section-segmentation input[type=range]')[3]?.value || 20);
+    const wr = parseFloat(document.querySelectorAll('#section-segmentation input[type=range]')[4]?.value || 0.72);
+
+    // Simple heuristic simulation
+    let cluster, name, desc, badgeClass, color;
+    const score = (1 - ranking/50) * 0.4 + wr * 0.4 + (exp/13) * 0.2;
+
+    if (score > 0.7) {
+      cluster = 0; name = 'Elite Performer'; desc = 'Joueur au sommet du classement WPT avec une experience et regularite exceptionnelles.';
+      badgeClass = 'elite'; color = 'var(--elite)';
+    } else if (score > 0.5) {
+      cluster = 1; name = 'Experienced Professional'; desc = 'Joueur experimente avec un bon niveau de jeu et une forte consistance.';
+      badgeClass = 'mid'; color = 'var(--mid)';
+    } else {
+      cluster = 2; name = 'Young Talent'; desc = 'Joueur en developpement avec un fort potentiel de progression.';
+      badgeClass = 'young'; color = 'var(--young)';
+    }
+
+    document.getElementById('seg-badge').className = 'cluster-badge ' + badgeClass;
+    document.getElementById('seg-badge').textContent = 'Cluster ' + cluster + ' — ' + name;
+    document.getElementById('seg-name').textContent = name;
+    document.getElementById('seg-name').style.color = color;
+    document.getElementById('seg-desc').textContent = desc;
+
+    const p0 = cluster === 0 ? Math.round(score * 100) : Math.round((1-score)*40 + 10);
+    const p2 = cluster === 2 ? Math.round((1-score)*100) : Math.round((1-score)*20 + 5);
+    const p1 = 100 - p0 - p2;
+
+    document.getElementById('seg-conf-1').textContent = Math.max(0,p0) + '%';
+    document.getElementById('seg-conf-2').textContent = Math.max(0,p1) + '%';
+    document.getElementById('seg-conf-3').textContent = Math.max(0,p2) + '%';
+  }
+
+  // ===== CLASSIFIER PREDICTOR =====
+  function runClassPred() {
+    const ranking = parseInt(document.getElementById('clf-ranking').value || 5);
+    const points = parseInt(document.getElementById('clf-points').value || 8500);
+    const wr = parseFloat(document.getElementById('clf-wr').value || 0.8);
+    const exp = parseInt(document.getElementById('clf-exp').value || 10);
+
+    // Heuristic classification
+    const perfScore = (1 - ranking/50) * 0.35 + wr * 0.40 + (points/15000) * 0.15 + (exp/13) * 0.10;
+
+    let label, color, badgeClass, desc, probs;
+
+    if (perfScore > 0.65) {
+      label = 'ELEVE';
+      color = 'var(--gold)';
+      badgeClass = 'high';
+      desc = 'Performance elevee. Ce joueur affiche des metriques exceptionnelles de victoire et de regularite sur le circuit WPT.';
+      probs = [Math.round(perfScore*80 + 15), Math.round((1-perfScore)*60 + 5), Math.round((1-perfScore)*30)];
+    } else if (perfScore > 0.45) {
+      label = 'MOYENNE';
+      color = 'var(--mid)';
+      badgeClass = 'mid';
+      desc = 'Performance moderee. Bonne consistance avec marge de progression pour atteindre le niveau elite.';
+      probs = [Math.round((1-perfScore)*50), Math.round(perfScore*70 + 20), Math.round((1-perfScore)*40)];
+    } else {
+      label = 'FAIBLE';
+      color = 'var(--young)';
+      badgeClass = 'low';
+      desc = 'Performance faible. Joueur en developpement avec beaucoup de potentiel mais manque d\'experience.';
+      probs = [Math.round((1-perfScore)*30), Math.round(perfScore*50 + 20), Math.round((1-perfScore)*60 + 20)];
+    }
+
+    const total = probs.reduce((a,b) => a+b, 0);
+    probs = probs.map(p => Math.round(p/total * 100));
+
+    document.getElementById('clf-badge').className = 'result-badge ' + badgeClass;
+    document.getElementById('clf-badge').innerHTML = label === 'ELEVE'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> Performance Elevee'
+      : (label === 'MOYENNE' ? 'Performance Moyenne' : 'Performance Faible');
+
+    document.getElementById('clf-title').textContent = label;
+    document.getElementById('clf-title').style.color = color;
+    document.getElementById('clf-desc').textContent = desc;
+
+    // Update probabilities
+    const pHigh = probs[0], pMid = probs[1], pLow = probs[2];
+    document.getElementById('prob-high').textContent = pHigh + '%';
+    document.getElementById('prob-mid').textContent = pMid + '%';
+    document.getElementById('prob-low').textContent = pLow + '%';
+    document.getElementById('bar-high').style.width = pHigh + '%';
+    document.getElementById('bar-mid').style.width = pMid + '%';
+    document.getElementById('bar-low').style.width = pLow + '%';
+  }
+
+  // ===== PARTNER RECOMMENDER =====
+  const players = {
+    juan_lebron: { name: 'Juan Lebron Chincoa', pos: 'Left', circuit: 'Men', age: 31, rank: 2, cluster: 'Elite', perf: 'Eleve', wr: '88%', pts: '11,330', initials: 'JL' },
+    alejandro_galan: { name: 'Alejandro Galan Romo', pos: 'Left', circuit: 'Men', age: 30, rank: 3, cluster: 'Elite', perf: 'Eleve', wr: '86%', pts: '11,100', initials: 'AG' },
+    franco: { name: 'Franco Stupaczuk', pos: 'Right', circuit: 'Men', age: 30, rank: 8, cluster: 'Elite', perf: 'Eleve', wr: '75%', pts: '5,700', initials: 'FS' },
+    tapia: { name: 'Agustin Tapia', pos: 'Right', circuit: 'Men', age: 27, rank: 9, cluster: 'Young', perf: 'Faible', wr: '68%', pts: '5,040', initials: 'AT' },
+    marta_ortega: { name: 'Marta Ortega Gallego', pos: 'Right', circuit: 'Women', age: 29, rank: 2, cluster: 'Experienced', perf: 'Moyenne', wr: '79%', pts: '7,880', initials: 'MO' },
+    marta_marrero: { name: 'Marta Marrero Marrero', pos: 'Right', circuit: 'Women', age: 43, rank: 1, cluster: 'Elite', perf: 'Eleve', wr: '92%', pts: '8,620', initials: 'MM' },
+    lebron: { name: 'Francisco Navarro Compan', pos: 'Left', circuit: 'Men', age: 37, rank: 1, cluster: 'Elite', perf: 'Eleve', wr: '91%', pts: '12,010', initials: 'FN' },
+    pablo: { name: 'Pablo Lima', pos: 'Right', circuit: 'Men', age: 40, rank: 4, cluster: 'Elite', perf: 'Moyenne', wr: '82%', pts: '10,860', initials: 'PL' }
+  };
+
+  const partnerRecs = {
+    juan_lebron: [
+      {name:'Uri Botello Cohen', meta:'Right | Men | 38', score:0.94, cluster:'Elite'},
+      {name:'Martin Sanchez Pineiro', meta:'Right | Men | 34', score:0.89, cluster:'Mid'},
+      {name:'Javier Ruiz Gonzalez', meta:'Right | Men | 39', score:0.82, cluster:'Elite'},
+      {name:'Luciano Capra', meta:'Right | Men | 33', score:0.76, cluster:'Mid'},
+      {name:'Ramiro Moyano', meta:'Right | Men | 37', score:0.71, cluster:'Elite'}
+    ],
+    alejandro_galan: [
+      {name:'Matias Diaz Sangiorgio', meta:'Right | Men | 48', score:0.96, cluster:'Elite'},
+      {name:'Pablo Lima', meta:'Right | Men | 40', score:0.91, cluster:'Elite'},
+      {name:'Carlos Gutierrez', meta:'Right | Men | 42', score:0.85, cluster:'Elite'},
+      {name:'Ignacio Gonzalez', meta:'Right | Men | 40', score:0.79, cluster:'Elite'},
+      {name:'Adrian Allemandi', meta:'Right | Men | 46', score:0.72, cluster:'Mid'}
+    ],
+    marta_ortega: [
+      {name:'Ariana Sanchez Fallada', meta:'Left | Women | 29', score:0.92, cluster:'Young'},
+      {name:'Paula Josemaria', meta:'Left | Women | 30', score:0.88, cluster:'Mid'},
+      {name:'Alejandra Salazar', meta:'Left | Women | 41', score:0.83, cluster:'Elite'},
+      {name:'Patricia Llaguno', meta:'Left | Women | 41', score:0.77, cluster:'Mid'},
+      {name:'Delfina Brea', meta:'Left | Women | 27', score:0.70, cluster:'Young'}
+    ]
+  };
+
+  function findPartners() {
+    const key = document.getElementById('player-select').value;
+    const p = players[key] || players['juan_lebron'];
+
+    document.getElementById('pp-name').textContent = p.name;
+    document.getElementById('pp-pos').textContent = p.pos;
+    document.getElementById('pp-circuit').textContent = p.circuit;
+    document.getElementById('pp-age').textContent = p.age;
+    document.getElementById('pp-rank').textContent = '#' + p.rank;
+    document.getElementById('pp-wr').textContent = p.wr;
+    document.getElementById('pp-pts').textContent = p.pts;
+
+    const clPill = document.getElementById('pp-cluster');
+    clPill.textContent = p.cluster;
+    clPill.className = 'pill ' + (p.cluster === 'Elite' ? 'pill-gold' : p.cluster === 'Young' ? 'pill-green' : 'pill-cyan');
+
+    const perfPill = document.getElementById('pp-perf');
+    perfPill.textContent = p.perf;
+    perfPill.className = 'pill ' + (p.perf === 'Eleve' ? 'pill-purple' : p.perf === 'Moyenne' ? 'pill-cyan' : 'pill-green');
+
+    // Avatar initials
+    document.querySelector('#player-profile-card .player-avatar').textContent = p.initials;
+
+    // Update partners list
+    const recs = partnerRecs[key] || partnerRecs['juan_lebron'];
+    const colors = ['rgba(245,200,66,0.15)', 'rgba(0,229,255,0.1)', 'rgba(123,92,240,0.1)', 'rgba(74,222,128,0.08)', 'rgba(255,94,91,0.08)'];
+    const txtColors = ['var(--gold)', 'var(--mid)', 'var(--accent2)', 'var(--young)', 'var(--accent3)'];
+
+    const list = document.getElementById('partners-list');
+    list.innerHTML = recs.map((r, i) => `
+      <div class="player-card">
+        <div class="player-avatar" style="background:${colors[i]};color:${txtColors[i]}">#${i+1}</div>
+        <div class="player-info">
+          <div class="player-name">${r.name}</div>
+          <div class="player-meta">${r.meta}</div>
+          <div class="score-wrap">
+            <div class="score-bar"><div class="score-fill" style="width:${Math.round(r.score*100)}%"></div></div>
+            <span class="score-num">Score: ${r.score.toFixed(2)}</span>
+          </div>
+        </div>
+        <span class="pill ${r.cluster === 'Elite' ? 'pill-gold' : r.cluster === 'Young' ? 'pill-green' : 'pill-cyan'}" style="flex-shrink:0">${r.cluster}</span>
+      </div>
+    `).join('');
+  }
+
+  // Initialize on load
+  runSegPred();
+  runClassPred();
+
+  // Animate bars when section becomes active
+  const observer = new MutationObserver(mutations => {
+    mutations.forEach(m => {
+      if (m.target.classList.contains('active')) {
+        m.target.querySelectorAll('.cstat-bar').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => { bar.style.width = w; }, 50);
+        });
+      }
+    });
+  });
+
+  document.querySelectorAll('.section').forEach(s => {
+    observer.observe(s, { attributes: true, attributeFilter: ['class'] });
+  });
+</script>
+
+</body>
+</html>

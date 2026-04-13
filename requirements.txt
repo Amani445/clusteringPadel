@@ -1,0 +1,57 @@
+# =========================
+# CORE WEB FRAMEWORKS
+# =========================
+flask==3.0.3
+streamlit==1.37.1
+
+# =========================
+# DATA + ML STACK
+# =========================
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.1
+scipy==1.13.1
+
+# =========================
+# MODEL SERIALIZATION
+# =========================
+joblib==1.4.2
+
+# =========================
+# API REQUESTS (Streamlit → Flask)
+# =========================
+requests==2.32.3
+
+# =========================
+# OPTIONAL (for future upgrades)
+# =========================
+matplotlib==3.9.1
+seaborn==0.13.2
+plotly==5.23.0
+
+# =========================
+# TIME SERIES (if you use forecasting)
+# =========================
+statsmodels==0.14.2
+xgboost==2.0.3
+flask
+flask-jwt-extended
+werkzeug
+pandas
+numpy
+joblib
+plotly
+requests
+reportlab
+nltk
+flask
+streamlit
+pandas
+numpy
+scikit-learn
+xgboost
+plotly
+requests
+scipy
+joblib
+textblob
