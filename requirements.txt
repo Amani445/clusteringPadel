@@ -37,8 +37,6 @@ xgboost==2.0.3
 flask
 flask-jwt-extended
 werkzeug
-pandas
-numpy
 joblib
 plotly
 requests
@@ -46,8 +44,6 @@ reportlab
 nltk
 flask
 streamlit
-pandas
-numpy
 scikit-learn
 xgboost
 plotly
